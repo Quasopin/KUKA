@@ -47,7 +47,7 @@ bZHU35 = Grid.CreateObject('ElmTerm','Zhusaly 35'); bZHU35:uknom = 35;
 bBK110 = Grid.CreateObject('ElmTerm','Baykonyr GPP-1 10'); bBK110:uknom = 10;
 bBK210 = Grid.CreateObject('ElmTerm','Baykonyr GPP-2 10'); bBK210:uknom = 10;
 bKUM10 = Grid.CreateObject('ElmTerm','Kumkol 10'); bKUM10:uknom = 10;
-bG1 = Grid.CreateObject('ElmTerm','Generator PGU 15,75'); bG1:uknom = 15.75;
+bG1 = Grid.CreateObject('ElmTerm','Generator PGU 15kV'); bG1:uknom = 15.75;
 
 ! ---- line types and lines
 tL0 = fEq.CreateObject('TypLne','AS-300-39 220'); ty = tL0; ty:uline = 220; ty:sline = 0.71; ty:rline = 0.098; ty:xline = 0.429; ty:bline = 2.64;
