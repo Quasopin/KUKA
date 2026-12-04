@@ -1,9 +1,9 @@
-﻿! Схема 220 кВ Кызылординской области, зимний режим. Скрипт DPL для PowerFactory 15.1.
-! Данные взяты из raschet_rezhima_pandapower.py. Запускать на ПУСТОЙ сети.
-! Создаёт: сеть, узлы, типы линий и трансформаторов, линии, трансформаторы,
-! нагрузки, генераторы, внешние сети, реактор; затем считает потокораспределение.
+! Kyzylorda region 220 kV grid, winter case. DPL script for PowerFactory 15.1.
+! Data from raschet_rezhima_pandapower.py. Run on an EMPTY grid.
+! Creates grid, busbars, line and transformer types, lines, transformers,
+! loads, generators, external grids, reactor, then runs load flow.
 
-object fNet, fEq, Grid, t, e, c, ldf, o;
+object fNet, fEq, Grid, ty, el, cb, ldf, ob;
 set S;
 int n;
 object bTEM, bKEZ, bZHEZ, bRU6, bSHI, bSKZ, bSESB, bKZO, bTEC, bZHU, bBK1, bBK2, bKUM, bKZO110, bSHI35, bRU610, bSKZ10, bZHU35, bBK110, bBK210, bKUM10, bG1;
@@ -11,179 +11,179 @@ object tL0, tL1, tT0, tT1, tT2, tT3, tT4;
 
 fNet = GetProjectFolder('netdat');
 fEq = GetProjectFolder('equip');
-S = fNet.GetContents('Кызылорда 220.ElmNet');
+S = fNet.GetContents('Kyzylorda 220.ElmNet');
 Grid = S.First();
-if (Grid=NULL) {
-  Grid = fNet.CreateObject('ElmNet','Кызылорда 220');
+if (.not.Grid) {
+  Grid = fNet.CreateObject('ElmNet','Kyzylorda 220');
   Grid:frnom = 50;
 }
 Grid.Activate();
 S = Grid.GetContents('*.ElmTerm');
 n = S.Count();
 if (n>0) {
-  Error('В сети Кызылорда 220 уже есть узлы. Удалите их или переименуйте сеть и запустите снова.');
+  Error('Grid Kyzylorda 220 already has busbars. Delete them or rename the grid and run again.');
   exit();
 }
 
-! ---- узлы
-bTEM = Grid.CreateObject('ElmTerm','Темирлановка 220'); bTEM:uknom = 220;
-bKEZ = Grid.CreateObject('ElmTerm','КЭЗ 220'); bKEZ:uknom = 220;
-bZHEZ = Grid.CreateObject('ElmTerm','Жезказган 220'); bZHEZ:uknom = 220;
-bRU6 = Grid.CreateObject('ElmTerm','РУ-6 220'); bRU6:uknom = 220;
-bSHI = Grid.CreateObject('ElmTerm','Шиели 220'); bSHI:uknom = 220;
-bSKZ = Grid.CreateObject('ElmTerm','СКЗ-U 220'); bSKZ:uknom = 220;
-bSESB = Grid.CreateObject('ElmTerm','СЭС Байконыр 220'); bSESB:uknom = 220;
-bKZO = Grid.CreateObject('ElmTerm','Кызылорда 220'); bKZO:uknom = 220;
-bTEC = Grid.CreateObject('ElmTerm','Кызылорда ТЭЦ-6 и ПГУ 220'); bTEC:uknom = 220;
-bZHU = Grid.CreateObject('ElmTerm','Жусалы 220'); bZHU:uknom = 220;
-bBK1 = Grid.CreateObject('ElmTerm','Байконыр ГПП-1 220'); bBK1:uknom = 220;
-bBK2 = Grid.CreateObject('ElmTerm','Байконыр ГПП-2 220'); bBK2:uknom = 220;
-bKUM = Grid.CreateObject('ElmTerm','Кумколь 220'); bKUM:uknom = 220;
-bKZO110 = Grid.CreateObject('ElmTerm','Кызылорда 110'); bKZO110:uknom = 110;
-bSHI35 = Grid.CreateObject('ElmTerm','Шиели 35'); bSHI35:uknom = 35;
-bRU610 = Grid.CreateObject('ElmTerm','РУ-6 10'); bRU610:uknom = 10;
-bSKZ10 = Grid.CreateObject('ElmTerm','СКЗ-U 10'); bSKZ10:uknom = 10;
-bZHU35 = Grid.CreateObject('ElmTerm','Жусалы 35'); bZHU35:uknom = 35;
-bBK110 = Grid.CreateObject('ElmTerm','Байконыр ГПП-1 10'); bBK110:uknom = 10;
-bBK210 = Grid.CreateObject('ElmTerm','Байконыр ГПП-2 10'); bBK210:uknom = 10;
-bKUM10 = Grid.CreateObject('ElmTerm','Кумколь 10'); bKUM10:uknom = 10;
-bG1 = Grid.CreateObject('ElmTerm','Генератор ПГУ 15,75'); bG1:uknom = 15.75;
+! ---- busbars
+bTEM = Grid.CreateObject('ElmTerm','Temirlanovka 220'); bTEM:uknom = 220;
+bKEZ = Grid.CreateObject('ElmTerm','KEZ 220'); bKEZ:uknom = 220;
+bZHEZ = Grid.CreateObject('ElmTerm','Zhezkazgan 220'); bZHEZ:uknom = 220;
+bRU6 = Grid.CreateObject('ElmTerm','RU-6 220'); bRU6:uknom = 220;
+bSHI = Grid.CreateObject('ElmTerm','Shieli 220'); bSHI:uknom = 220;
+bSKZ = Grid.CreateObject('ElmTerm','SKZ-U 220'); bSKZ:uknom = 220;
+bSESB = Grid.CreateObject('ElmTerm','SES Baykonyr 220'); bSESB:uknom = 220;
+bKZO = Grid.CreateObject('ElmTerm','Kyzylorda 220'); bKZO:uknom = 220;
+bTEC = Grid.CreateObject('ElmTerm','Kyzylorda TETs-6 i PGU 220'); bTEC:uknom = 220;
+bZHU = Grid.CreateObject('ElmTerm','Zhusaly 220'); bZHU:uknom = 220;
+bBK1 = Grid.CreateObject('ElmTerm','Baykonyr GPP-1 220'); bBK1:uknom = 220;
+bBK2 = Grid.CreateObject('ElmTerm','Baykonyr GPP-2 220'); bBK2:uknom = 220;
+bKUM = Grid.CreateObject('ElmTerm','Kumkol 220'); bKUM:uknom = 220;
+bKZO110 = Grid.CreateObject('ElmTerm','Kyzylorda 110'); bKZO110:uknom = 110;
+bSHI35 = Grid.CreateObject('ElmTerm','Shieli 35'); bSHI35:uknom = 35;
+bRU610 = Grid.CreateObject('ElmTerm','RU-6 10'); bRU610:uknom = 10;
+bSKZ10 = Grid.CreateObject('ElmTerm','SKZ-U 10'); bSKZ10:uknom = 10;
+bZHU35 = Grid.CreateObject('ElmTerm','Zhusaly 35'); bZHU35:uknom = 35;
+bBK110 = Grid.CreateObject('ElmTerm','Baykonyr GPP-1 10'); bBK110:uknom = 10;
+bBK210 = Grid.CreateObject('ElmTerm','Baykonyr GPP-2 10'); bBK210:uknom = 10;
+bKUM10 = Grid.CreateObject('ElmTerm','Kumkol 10'); bKUM10:uknom = 10;
+bG1 = Grid.CreateObject('ElmTerm','Generator PGU 15,75'); bG1:uknom = 15.75;
 
-! ---- линии: тип создаётся отдельно на каждую марку провода
-tL0 = fEq.CreateObject('TypLne','АС-300-39 220'); t = tL0; t:uline = 220; t:sline = 0.71; t:rline = 0.098; t:xline = 0.429; t:bline = 2.64;
-tL1 = fEq.CreateObject('TypLne','АС-240-32 220'); t = tL1; t:uline = 220; t:sline = 0.605; t:rline = 0.118; t:xline = 0.435; t:bline = 2.6;
-e = Grid.CreateObject('ElmLne','Л-2519'); e:typ_id = tL0; e:dline = 206.96;
-c = bTEM.CreateObject('StaCubic','Л-2519'); e:bus1 = c;
-c = bRU6.CreateObject('StaCubic','Л-2519'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2539'); e:typ_id = tL0; e:dline = 181.1;
-c = bKEZ.CreateObject('StaCubic','Л-2539'); e:bus1 = c;
-c = bRU6.CreateObject('StaCubic','Л-2539'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2589'); e:typ_id = tL0; e:dline = 173.0;
-c = bRU6.CreateObject('StaCubic','Л-2589'); e:bus1 = c;
-c = bKZO.CreateObject('StaCubic','Л-2589'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2589 отпайка'); e:typ_id = tL1; e:dline = 10.0;
-c = bRU6.CreateObject('StaCubic','Л-2589 отпайка'); e:bus1 = c;
-c = bSHI.CreateObject('StaCubic','Л-2589 отпайка'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','отпайка СКЗ-U'); e:typ_id = tL1; e:dline = 5.0;
-c = bRU6.CreateObject('StaCubic','отпайка СКЗ-U'); e:bus1 = c;
-c = bSKZ.CreateObject('StaCubic','отпайка СКЗ-U'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2599'); e:typ_id = tL0; e:dline = 98.63;
-c = bRU6.CreateObject('StaCubic','Л-2599'); e:bus1 = c;
-c = bSESB.CreateObject('StaCubic','Л-2599'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2579'); e:typ_id = tL0; e:dline = 35.57;
-c = bSESB.CreateObject('StaCubic','Л-2579'); e:bus1 = c;
-c = bKZO.CreateObject('StaCubic','Л-2579'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2509'); e:typ_id = tL0; e:dline = 8.6;
-c = bKZO.CreateObject('StaCubic','Л-2509'); e:bus1 = c;
-c = bTEC.CreateObject('StaCubic','Л-2509'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2019 участок 1'); e:typ_id = tL1; e:dline = 195.0;
-c = bKZO.CreateObject('StaCubic','Л-2019 участок 1'); e:bus1 = c;
-c = bZHU.CreateObject('StaCubic','Л-2019 участок 1'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2019 участок 2'); e:typ_id = tL1; e:dline = 64.3;
-c = bZHU.CreateObject('StaCubic','Л-2019 участок 2'); e:bus1 = c;
-c = bBK1.CreateObject('StaCubic','Л-2019 участок 2'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2039'); e:typ_id = tL1; e:dline = 10.0;
-c = bBK1.CreateObject('StaCubic','Л-2039'); e:bus1 = c;
-c = bBK2.CreateObject('StaCubic','Л-2039'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2029'); e:typ_id = tL1; e:dline = 236.9;
-c = bBK2.CreateObject('StaCubic','Л-2029'); e:bus1 = c;
-c = bKUM.CreateObject('StaCubic','Л-2029'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2318'); e:typ_id = tL1; e:dline = 229.8;
-c = bKUM.CreateObject('StaCubic','Л-2318'); e:bus1 = c;
-c = bZHEZ.CreateObject('StaCubic','Л-2318'); e:bus2 = c;
-e = Grid.CreateObject('ElmLne','Л-2328'); e:typ_id = tL1; e:dline = 242.5;
-c = bKUM.CreateObject('StaCubic','Л-2328'); e:bus1 = c;
-c = bZHEZ.CreateObject('StaCubic','Л-2328'); e:bus2 = c;
+! ---- line types and lines
+tL0 = fEq.CreateObject('TypLne','AS-300-39 220'); ty = tL0; ty:uline = 220; ty:sline = 0.71; ty:rline = 0.098; ty:xline = 0.429; ty:bline = 2.64;
+tL1 = fEq.CreateObject('TypLne','AS-240-32 220'); ty = tL1; ty:uline = 220; ty:sline = 0.605; ty:rline = 0.118; ty:xline = 0.435; ty:bline = 2.6;
+el = Grid.CreateObject('ElmLne','L-2519'); el:typ_id = tL0; el:dline = 206.96;
+cb = bTEM.CreateObject('StaCubic','L-2519'); el:bus1 = cb;
+cb = bRU6.CreateObject('StaCubic','L-2519'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2539'); el:typ_id = tL0; el:dline = 181.1;
+cb = bKEZ.CreateObject('StaCubic','L-2539'); el:bus1 = cb;
+cb = bRU6.CreateObject('StaCubic','L-2539'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2589'); el:typ_id = tL0; el:dline = 173.0;
+cb = bRU6.CreateObject('StaCubic','L-2589'); el:bus1 = cb;
+cb = bKZO.CreateObject('StaCubic','L-2589'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2589 otpayka'); el:typ_id = tL1; el:dline = 10.0;
+cb = bRU6.CreateObject('StaCubic','L-2589 otpayka'); el:bus1 = cb;
+cb = bSHI.CreateObject('StaCubic','L-2589 otpayka'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','otpayka SKZ-U'); el:typ_id = tL1; el:dline = 5.0;
+cb = bRU6.CreateObject('StaCubic','otpayka SKZ-U'); el:bus1 = cb;
+cb = bSKZ.CreateObject('StaCubic','otpayka SKZ-U'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2599'); el:typ_id = tL0; el:dline = 98.63;
+cb = bRU6.CreateObject('StaCubic','L-2599'); el:bus1 = cb;
+cb = bSESB.CreateObject('StaCubic','L-2599'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2579'); el:typ_id = tL0; el:dline = 35.57;
+cb = bSESB.CreateObject('StaCubic','L-2579'); el:bus1 = cb;
+cb = bKZO.CreateObject('StaCubic','L-2579'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2509'); el:typ_id = tL0; el:dline = 8.6;
+cb = bKZO.CreateObject('StaCubic','L-2509'); el:bus1 = cb;
+cb = bTEC.CreateObject('StaCubic','L-2509'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2019 uchastok 1'); el:typ_id = tL1; el:dline = 195.0;
+cb = bKZO.CreateObject('StaCubic','L-2019 uchastok 1'); el:bus1 = cb;
+cb = bZHU.CreateObject('StaCubic','L-2019 uchastok 1'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2019 uchastok 2'); el:typ_id = tL1; el:dline = 64.3;
+cb = bZHU.CreateObject('StaCubic','L-2019 uchastok 2'); el:bus1 = cb;
+cb = bBK1.CreateObject('StaCubic','L-2019 uchastok 2'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2039'); el:typ_id = tL1; el:dline = 10.0;
+cb = bBK1.CreateObject('StaCubic','L-2039'); el:bus1 = cb;
+cb = bBK2.CreateObject('StaCubic','L-2039'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2029'); el:typ_id = tL1; el:dline = 236.9;
+cb = bBK2.CreateObject('StaCubic','L-2029'); el:bus1 = cb;
+cb = bKUM.CreateObject('StaCubic','L-2029'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2318'); el:typ_id = tL1; el:dline = 229.8;
+cb = bKUM.CreateObject('StaCubic','L-2318'); el:bus1 = cb;
+cb = bZHEZ.CreateObject('StaCubic','L-2318'); el:bus2 = cb;
+el = Grid.CreateObject('ElmLne','L-2328'); el:typ_id = tL1; el:dline = 242.5;
+cb = bKUM.CreateObject('StaCubic','L-2328'); el:bus1 = cb;
+cb = bZHEZ.CreateObject('StaCubic','L-2328'); el:bus2 = cb;
 
-! ---- трансформаторы
-tT0 = fEq.CreateObject('TypTr2','АТДЦТН-125000-220-110'); t = tT0; t:strn = 125; t:utrn_h = 230; t:utrn_l = 121; t:uktr = 11.0; t:pcutr = 305; t:pfe = 65; t:curmg = 0.4;
-tT1 = fEq.CreateObject('TypTr2','ТДТН-25000-220-35'); t = tT1; t:strn = 25; t:utrn_h = 230; t:utrn_l = 38.5; t:uktr = 12.5; t:pcutr = 135; t:pfe = 50; t:curmg = 1.2;
-tT2 = fEq.CreateObject('TypTr2','ТРДН-40000-220'); t = tT2; t:strn = 40; t:utrn_h = 230; t:utrn_l = 11; t:uktr = 12.0; t:pcutr = 170; t:pfe = 50; t:curmg = 0.9;
-tT3 = fEq.CreateObject('TypTr2','ТРДН-63000-220'); t = tT3; t:strn = 63; t:utrn_h = 230; t:utrn_l = 11; t:uktr = 12.0; t:pcutr = 300; t:pfe = 82; t:curmg = 0.8;
-tT4 = fEq.CreateObject('TypTr2','ТДЦ-250000-220'); t = tT4; t:strn = 250; t:utrn_h = 242; t:utrn_l = 15.75; t:uktr = 11.0; t:pcutr = 600; t:pfe = 207; t:curmg = 0.5;
-e = Grid.CreateObject('ElmTr2','Т Кызылорда'); e:typ_id = tT0; e:ntnum = 2;
-c = bKZO.CreateObject('StaCubic','Т Кызылорда'); e:bushv = c;
-c = bKZO110.CreateObject('StaCubic','Т Кызылорда'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т Шиели'); e:typ_id = tT1; e:ntnum = 2;
-c = bSHI.CreateObject('StaCubic','Т Шиели'); e:bushv = c;
-c = bSHI35.CreateObject('StaCubic','Т Шиели'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т РУ-6'); e:typ_id = tT2; e:ntnum = 2;
-c = bRU6.CreateObject('StaCubic','Т РУ-6'); e:bushv = c;
-c = bRU610.CreateObject('StaCubic','Т РУ-6'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т СКЗ-U'); e:typ_id = tT2; e:ntnum = 1;
-c = bSKZ.CreateObject('StaCubic','Т СКЗ-U'); e:bushv = c;
-c = bSKZ10.CreateObject('StaCubic','Т СКЗ-U'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т Жусалы'); e:typ_id = tT1; e:ntnum = 1;
-c = bZHU.CreateObject('StaCubic','Т Жусалы'); e:bushv = c;
-c = bZHU35.CreateObject('StaCubic','Т Жусалы'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т ГПП-1'); e:typ_id = tT3; e:ntnum = 2;
-c = bBK1.CreateObject('StaCubic','Т ГПП-1'); e:bushv = c;
-c = bBK110.CreateObject('StaCubic','Т ГПП-1'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т ГПП-2'); e:typ_id = tT2; e:ntnum = 2;
-c = bBK2.CreateObject('StaCubic','Т ГПП-2'); e:bushv = c;
-c = bBK210.CreateObject('StaCubic','Т ГПП-2'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т Кумколь'); e:typ_id = tT2; e:ntnum = 2;
-c = bKUM.CreateObject('StaCubic','Т Кумколь'); e:bushv = c;
-c = bKUM10.CreateObject('StaCubic','Т Кумколь'); e:buslv = c;
-e = Grid.CreateObject('ElmTr2','Т блочный ПГУ'); e:typ_id = tT4; e:ntnum = 1;
-c = bTEC.CreateObject('StaCubic','Т блочный ПГУ'); e:bushv = c;
-c = bG1.CreateObject('StaCubic','Т блочный ПГУ'); e:buslv = c;
+! ---- transformers
+tT0 = fEq.CreateObject('TypTr2','ATDTsTN-125000-220-110'); ty = tT0; ty:strn = 125; ty:utrn_h = 230; ty:utrn_l = 121; ty:uktr = 11.0; ty:pcutr = 305; ty:pfe = 65; ty:curmg = 0.4;
+tT1 = fEq.CreateObject('TypTr2','TDTN-25000-220-35'); ty = tT1; ty:strn = 25; ty:utrn_h = 230; ty:utrn_l = 38.5; ty:uktr = 12.5; ty:pcutr = 135; ty:pfe = 50; ty:curmg = 1.2;
+tT2 = fEq.CreateObject('TypTr2','TRDN-40000-220'); ty = tT2; ty:strn = 40; ty:utrn_h = 230; ty:utrn_l = 11; ty:uktr = 12.0; ty:pcutr = 170; ty:pfe = 50; ty:curmg = 0.9;
+tT3 = fEq.CreateObject('TypTr2','TRDN-63000-220'); ty = tT3; ty:strn = 63; ty:utrn_h = 230; ty:utrn_l = 11; ty:uktr = 12.0; ty:pcutr = 300; ty:pfe = 82; ty:curmg = 0.8;
+tT4 = fEq.CreateObject('TypTr2','TDTs-250000-220'); ty = tT4; ty:strn = 250; ty:utrn_h = 242; ty:utrn_l = 15.75; ty:uktr = 11.0; ty:pcutr = 600; ty:pfe = 207; ty:curmg = 0.5;
+el = Grid.CreateObject('ElmTr2','T Kyzylorda'); el:typ_id = tT0; el:ntnum = 2;
+cb = bKZO.CreateObject('StaCubic','T Kyzylorda'); el:bushv = cb;
+cb = bKZO110.CreateObject('StaCubic','T Kyzylorda'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T Shieli'); el:typ_id = tT1; el:ntnum = 2;
+cb = bSHI.CreateObject('StaCubic','T Shieli'); el:bushv = cb;
+cb = bSHI35.CreateObject('StaCubic','T Shieli'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T RU-6'); el:typ_id = tT2; el:ntnum = 2;
+cb = bRU6.CreateObject('StaCubic','T RU-6'); el:bushv = cb;
+cb = bRU610.CreateObject('StaCubic','T RU-6'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T SKZ-U'); el:typ_id = tT2; el:ntnum = 1;
+cb = bSKZ.CreateObject('StaCubic','T SKZ-U'); el:bushv = cb;
+cb = bSKZ10.CreateObject('StaCubic','T SKZ-U'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T Zhusaly'); el:typ_id = tT1; el:ntnum = 1;
+cb = bZHU.CreateObject('StaCubic','T Zhusaly'); el:bushv = cb;
+cb = bZHU35.CreateObject('StaCubic','T Zhusaly'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T GPP-1'); el:typ_id = tT3; el:ntnum = 2;
+cb = bBK1.CreateObject('StaCubic','T GPP-1'); el:bushv = cb;
+cb = bBK110.CreateObject('StaCubic','T GPP-1'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T GPP-2'); el:typ_id = tT2; el:ntnum = 2;
+cb = bBK2.CreateObject('StaCubic','T GPP-2'); el:bushv = cb;
+cb = bBK210.CreateObject('StaCubic','T GPP-2'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T Kumkol'); el:typ_id = tT2; el:ntnum = 2;
+cb = bKUM.CreateObject('StaCubic','T Kumkol'); el:bushv = cb;
+cb = bKUM10.CreateObject('StaCubic','T Kumkol'); el:buslv = cb;
+el = Grid.CreateObject('ElmTr2','T blochnyy PGU'); el:typ_id = tT4; el:ntnum = 1;
+cb = bTEC.CreateObject('StaCubic','T blochnyy PGU'); el:bushv = cb;
+cb = bG1.CreateObject('StaCubic','T blochnyy PGU'); el:buslv = cb;
 
-! ---- нагрузки зимнего режима
-e = Grid.CreateObject('ElmLod','Нагрузка Кызылорда 110'); e:plini = 180; e:qlini = 71.14;
-c = bKZO110.CreateObject('StaCubic','Нагрузка Кызылорда 110'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка Шиели'); e:plini = 22; e:qlini = 10.66;
-c = bSHI35.CreateObject('StaCubic','Нагрузка Шиели'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка РУ-6'); e:plini = 35; e:qlini = 18.89;
-c = bRU610.CreateObject('StaCubic','Нагрузка РУ-6'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка СКЗ-U'); e:plini = 18; e:qlini = 9.72;
-c = bSKZ10.CreateObject('StaCubic','Нагрузка СКЗ-U'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка Жусалы'); e:plini = 10; e:qlini = 4.84;
-c = bZHU35.CreateObject('StaCubic','Нагрузка Жусалы'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка Байконыр ГПП-1'); e:plini = 38; e:qlini = 18.4;
-c = bBK110.CreateObject('StaCubic','Нагрузка Байконыр ГПП-1'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка Байконыр ГПП-2'); e:plini = 20; e:qlini = 9.69;
-c = bBK210.CreateObject('StaCubic','Нагрузка Байконыр ГПП-2'); e:bus1 = c;
-e = Grid.CreateObject('ElmLod','Нагрузка Кумколь'); e:plini = 60; e:qlini = 34.0;
-c = bKUM10.CreateObject('StaCubic','Нагрузка Кумколь'); e:bus1 = c;
+! ---- winter loads
+el = Grid.CreateObject('ElmLod','Nagruzka Kyzylorda 110'); el:plini = 180; el:qlini = 71.14;
+cb = bKZO110.CreateObject('StaCubic','Nagruzka Kyzylorda 110'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka Shieli'); el:plini = 22; el:qlini = 10.66;
+cb = bSHI35.CreateObject('StaCubic','Nagruzka Shieli'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka RU-6'); el:plini = 35; el:qlini = 18.89;
+cb = bRU610.CreateObject('StaCubic','Nagruzka RU-6'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka SKZ-U'); el:plini = 18; el:qlini = 9.72;
+cb = bSKZ10.CreateObject('StaCubic','Nagruzka SKZ-U'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka Zhusaly'); el:plini = 10; el:qlini = 4.84;
+cb = bZHU35.CreateObject('StaCubic','Nagruzka Zhusaly'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka Baykonyr GPP-1'); el:plini = 38; el:qlini = 18.4;
+cb = bBK110.CreateObject('StaCubic','Nagruzka Baykonyr GPP-1'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka Baykonyr GPP-2'); el:plini = 20; el:qlini = 9.69;
+cb = bBK210.CreateObject('StaCubic','Nagruzka Baykonyr GPP-2'); el:bus1 = cb;
+el = Grid.CreateObject('ElmLod','Nagruzka Kumkol'); el:plini = 60; el:qlini = 34.0;
+cb = bKUM10.CreateObject('StaCubic','Nagruzka Kumkol'); el:bus1 = cb;
 
-! ---- генераторы
-t = fEq.CreateObject('TypSym','ПГУ Кызылорда тип'); t:sgn = 300; t:ugn = 15.75; t:cosn = 0.8;
-e = Grid.CreateObject('ElmSym','ПГУ Кызылорда'); e:typ_id = t; e:pgini = 200; e:usetp = 1.0; e:av_mode = 'constv';
-c = bG1.CreateObject('StaCubic','ПГУ Кызылорда'); e:bus1 = c;
-t = fEq.CreateObject('TypSym','ГТЭС Кумколь Акшабулак тип'); t:sgn = 60; t:ugn = 10; t:cosn = 0.8;
-e = Grid.CreateObject('ElmSym','ГТЭС Кумколь Акшабулак'); e:typ_id = t; e:pgini = 40; e:usetp = 1.02; e:av_mode = 'constv';
-c = bKUM10.CreateObject('StaCubic','ГТЭС Кумколь Акшабулак'); e:bus1 = c;
-e = Grid.CreateObject('ElmGenstat','СЭС Байконыр'); e:sgn = 50; e:cosn = 1; e:pgini = 0; e:qgini = 0; e:av_mode = 'constq';
-c = bSESB.CreateObject('StaCubic','СЭС Байконыр'); e:bus1 = c;
+! ---- generators
+ty = fEq.CreateObject('TypSym','PGU Kyzylorda type'); ty:sgn = 300; ty:ugn = 15.75; ty:cosn = 0.8;
+el = Grid.CreateObject('ElmSym','PGU Kyzylorda'); el:typ_id = ty; el:pgini = 200; el:usetp = 1.0; el:av_mode = 'constv';
+cb = bG1.CreateObject('StaCubic','PGU Kyzylorda'); el:bus1 = cb;
+ty = fEq.CreateObject('TypSym','GTES Kumkol Akshabulak type'); ty:sgn = 60; ty:ugn = 10; ty:cosn = 0.8;
+el = Grid.CreateObject('ElmSym','GTES Kumkol Akshabulak'); el:typ_id = ty; el:pgini = 40; el:usetp = 1.02; el:av_mode = 'constv';
+cb = bKUM10.CreateObject('StaCubic','GTES Kumkol Akshabulak'); el:bus1 = cb;
+el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50; el:cosn = 1; el:pgini = 0; el:qgini = 0; el:av_mode = 'constq';
+cb = bSESB.CreateObject('StaCubic','SES Baykonyr'); el:bus1 = cb;
 
-! ---- внешние сети: все три балансирующие, как в расчёте pandapower
-e = Grid.CreateObject('ElmXnet','Внешняя сеть Южная зона'); e:bustp = 'SL'; e:usetp = 1.05;
-c = bTEM.CreateObject('StaCubic','Внешняя сеть Южная зона'); e:bus1 = c;
-e = Grid.CreateObject('ElmXnet','Внешняя сеть Кентау'); e:bustp = 'SL'; e:usetp = 1.05;
-c = bKEZ.CreateObject('StaCubic','Внешняя сеть Кентау'); e:bus1 = c;
-e = Grid.CreateObject('ElmXnet','Внешняя сеть Жезказган'); e:bustp = 'SL'; e:usetp = 1.04;
-c = bZHEZ.CreateObject('StaCubic','Внешняя сеть Жезказган'); e:bus1 = c;
+! ---- external grids, all slack as in pandapower
+el = Grid.CreateObject('ElmXnet','Vneshnyaya set Yuzhnaya zona'); el:bustp = 'SL'; el:usetp = 1.05;
+cb = bTEM.CreateObject('StaCubic','Vneshnyaya set Yuzhnaya zona'); el:bus1 = cb;
+el = Grid.CreateObject('ElmXnet','Vneshnyaya set Kentau'); el:bustp = 'SL'; el:usetp = 1.05;
+cb = bKEZ.CreateObject('StaCubic','Vneshnyaya set Kentau'); el:bus1 = cb;
+el = Grid.CreateObject('ElmXnet','Vneshnyaya set Zhezkazgan'); el:bustp = 'SL'; el:usetp = 1.04;
+cb = bZHEZ.CreateObject('StaCubic','Vneshnyaya set Zhezkazgan'); el:bus1 = cb;
 
-! ---- шунтирующий реактор
-e = Grid.CreateObject('ElmShnt','Реактор РТД-20000 Кызылорда'); e:shtype = 1; e:ushnm = 220; e:qrean = 20;
-c = bKZO.CreateObject('StaCubic','Реактор РТД-20000 Кызылорда'); e:bus1 = c;
+! ---- shunt reactor
+el = Grid.CreateObject('ElmShnt','Reaktor RTD-20000 Kyzylorda'); el:shtype = 1; el:ushnm = 220; el:qrean = 20;
+cb = bKZO.CreateObject('StaCubic','Reaktor RTD-20000 Kyzylorda'); el:bus1 = cb;
 
-! ---- расчёт потокораспределения и вывод результатов
+! ---- load flow and results
 ldf = GetCaseObject('ComLdf');
 ldf.Execute();
-printf('---- Напряжения в узлах');
+printf('---- Bus voltages');
 S = Grid.GetContents('*.ElmTerm');
-o = S.First();
-while (o) {
-  printf('%s   U = %.1f кВ   %.3f о.е.', o:loc_name, o:m:U, o:m:u);
-  o = S.Next();
+ob = S.First();
+while (ob) {
+  printf('%s   U = %.1f kV   %.3f pu', ob:loc_name, ob:m:U, ob:m:u);
+  ob = S.Next();
 }
-printf('---- Загрузка линий');
+printf('---- Line loading');
 S = Grid.GetContents('*.ElmLne');
-o = S.First();
-while (o) {
-  printf('%s   загрузка %.1f %%', o:loc_name, o:c:loading);
-  o = S.Next();
+ob = S.First();
+while (ob) {
+  printf('%s   loading %.1f %%', ob:loc_name, ob:c:loading);
+  ob = S.Next();
 }
-printf('Готово. Схему рисуйте через Draw Existing Net Elements, см. инструкцию.');
+printf('Done. Draw the diagram with Draw Existing Net Elements.');
