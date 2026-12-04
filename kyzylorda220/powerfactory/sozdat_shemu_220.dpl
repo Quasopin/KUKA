@@ -5,7 +5,7 @@
 
 object fNet, fEq, Grid, ty, el, cb, ldf, ob;
 set S;
-int n;
+int n, ierr;
 object bTEM, bKEZ, bZHEZ, bRU6, bSHI, bSKZ, bSESB, bKZO, bTEC, bZHU, bBK1, bBK2, bKUM, bKZO110, bSHI35, bRU610, bSKZ10, bZHU35, bBK110, bBK210, bKUM10, bG1;
 object tL0, tL1, tT0, tT1, tT2, tT3, tT4;
 
@@ -168,7 +168,7 @@ cb = bG1.CreateObject('StaCubic','PGU Kyzylorda'); el:bus1 = cb;
 ty = fEq.CreateObject('TypSym','GTES Kumkol Akshabulak type'); ty:sgn = 60; ty:ugn = 10; ty:cosn = 0.8;
 el = Grid.CreateObject('ElmSym','GTES Kumkol Akshabulak'); el:typ_id = ty; el:pgini = 40; el:usetp = 1.02;
 cb = bKUM10.CreateObject('StaCubic','GTES Kumkol Akshabulak'); el:bus1 = cb;
-el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50; el:cosn = 1; el:pgini = 0; el:qgini = 0;
+el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50;
 cb = bSESB.CreateObject('StaCubic','SES Baykonyr'); el:bus1 = cb;
 
 ! ---- external grids
@@ -185,7 +185,15 @@ cb = bZHEZ.CreateObject('StaCubic','Vneshnyaya set Zhezkazgan'); el:bus1 = cb;
 ! ---- load flow and results
 printf('Step 9: load flow');
 ldf = GetCaseObject('ComLdf');
-ldf.Execute();
+if (ldf=NULL) {
+  printf('Done. No load flow command in study case, run Load Flow by hand.');
+  exit();
+}
+ierr = ldf.Execute();
+if (ierr) {
+  printf('Done. Network is created, but load flow did not converge. Check generators and external grids by hand.');
+  exit();
+}
 printf('---- Bus voltages');
 S = Grid.GetContents('*.ElmTerm');
 ob = S.First();
@@ -200,4 +208,4 @@ while (ob) {
   printf('%s   loading %.1f %%', ob:loc_name, ob:c:loading);
   ob = S.Next();
 }
-printf('Done. Draw the diagram with Draw Existing Net Elements.');
+printf('All done. Draw the diagram with Draw Existing Net Elements.');
