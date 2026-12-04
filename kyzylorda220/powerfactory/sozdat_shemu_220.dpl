@@ -1,5 +1,5 @@
 ! Kyzylorda region 220 kV grid, winter case. DPL script for PowerFactory 15.1.
-! Data from raschet_rezhima_pandapower.py. Each run makes a new grid.
+! Data from raschet_rezhima_pandapower.py. Run on an EMPTY grid Kyzylorda 220kV.
 ! Creates grid, busbars, line and transformer types, lines, transformers,
 ! loads, generators, external grids, reactor, then runs load flow.
 
@@ -12,20 +12,19 @@ object tL0, tL1, tT0, tT1, tT2, tT3, tT4;
 
 fNet = GetProjectFolder('netdat');
 fEq = GetProjectFolder('equip');
-! old grids are switched off, a new grid is created each run
-S = fNet.GetContents('*.ElmNet');
-k = 0;
-ob = S.First();
-while (ob) {
-  ob.Deactivate();
-  k = k + 1;
-  ob = S.Next();
+S = fNet.GetContents('Kyzylorda 220kV.ElmNet');
+Grid = S.First();
+if (Grid=NULL) {
+  Grid = fNet.CreateObject('ElmNet','Kyzylorda 220kV');
+  Grid:frnom = 50;
 }
-nm = sprintf('Kyzylorda 220 v%d', k);
-Grid = fNet.CreateObject('ElmNet', nm);
-Grid:frnom = 50;
 Grid.Activate();
-printf('Created grid %s', nm);
+S = Grid.GetContents('*.ElmTerm');
+n = S.Count();
+if (n>0) {
+  Error('Grid Kyzylorda 220kV already has busbars. Delete this grid in Data Manager and run again.');
+  exit();
+}
 
 ! ---- busbars
 bTEM = Grid.CreateObject('ElmTerm','Temirlanovka 220'); bTEM:uknom = 220;
