@@ -1,0 +1,22 @@
+# Временные файлы Office и системы
+~$*
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Бэкапы и служебные файлы PowerFactory
+*.pfd.bak
+*_backup*
+*.log
+
+# Секреты
+.env
+*.key
+*.pem
