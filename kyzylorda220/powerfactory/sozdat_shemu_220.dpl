@@ -5,8 +5,7 @@
 
 object fNet, fEq, Grid, ty, el, cb, ldf, ob;
 set S;
-int n, k;
-string nm;
+int n;
 object bTEM, bKEZ, bZHEZ, bRU6, bSHI, bSKZ, bSESB, bKZO, bTEC, bZHU, bBK1, bBK2, bKUM, bKZO110, bSHI35, bRU610, bSKZ10, bZHU35, bBK110, bBK210, bKUM10, bG1;
 object tL0, tL1, tT0, tT1, tT2, tT3, tT4;
 
