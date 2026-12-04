@@ -11,6 +11,15 @@ object tL0, tL1, tT0, tT1, tT2, tT3, tT4;
 
 fNet = GetProjectFolder('netdat');
 fEq = GetProjectFolder('equip');
+if (fNet=NULL) {
+  Error('No active project or no Network Data folder. Activate the project first.');
+  exit();
+}
+if (fEq=NULL) {
+  Error('No Equipment Type Library folder in the project.');
+  exit();
+}
+printf('Step 1: project folders found');
 S = fNet.GetContents('Kyzylorda 220kV.ElmNet');
 Grid = S.First();
 if (Grid=NULL) {
@@ -26,6 +35,7 @@ if (n>0) {
 }
 
 ! ---- busbars
+printf('Step 2: grid ready, creating busbars');
 bTEM = Grid.CreateObject('ElmTerm','Temirlanovka 220'); bTEM:uknom = 220;
 bKEZ = Grid.CreateObject('ElmTerm','KEZ 220'); bKEZ:uknom = 220;
 bZHEZ = Grid.CreateObject('ElmTerm','Zhezkazgan 220'); bZHEZ:uknom = 220;
@@ -50,6 +60,7 @@ bKUM10 = Grid.CreateObject('ElmTerm','Kumkol 10'); bKUM10:uknom = 10;
 bG1 = Grid.CreateObject('ElmTerm','Generator PGU 15kV'); bG1:uknom = 15.75;
 
 ! ---- line types and lines
+printf('Step 3: lines');
 tL0 = fEq.CreateObject('TypLne','AS-300-39 220'); ty = tL0; ty:uline = 220; ty:sline = 0.71; ty:rline = 0.098; ty:xline = 0.429; ty:bline = 2.64;
 tL1 = fEq.CreateObject('TypLne','AS-240-32 220'); ty = tL1; ty:uline = 220; ty:sline = 0.605; ty:rline = 0.118; ty:xline = 0.435; ty:bline = 2.6;
 el = Grid.CreateObject('ElmLne','L-2519'); el:typ_id = tL0; el:dline = 206.96;
@@ -96,6 +107,7 @@ cb = bKUM.CreateObject('StaCubic','L-2328'); el:bus1 = cb;
 cb = bZHEZ.CreateObject('StaCubic','L-2328'); el:bus2 = cb;
 
 ! ---- transformers
+printf('Step 4: transformers');
 tT0 = fEq.CreateObject('TypTr2','ATDTsTN-125000-220-110'); ty = tT0; ty:strn = 125; ty:utrn_h = 230; ty:utrn_l = 121; ty:uktr = 11.0; ty:pcutr = 305; ty:pfe = 65; ty:curmg = 0.4;
 tT1 = fEq.CreateObject('TypTr2','TDTN-25000-220-35'); ty = tT1; ty:strn = 25; ty:utrn_h = 230; ty:utrn_l = 38.5; ty:uktr = 12.5; ty:pcutr = 135; ty:pfe = 50; ty:curmg = 1.2;
 tT2 = fEq.CreateObject('TypTr2','TRDN-40000-220'); ty = tT2; ty:strn = 40; ty:utrn_h = 230; ty:utrn_l = 11; ty:uktr = 12.0; ty:pcutr = 170; ty:pfe = 50; ty:curmg = 0.9;
@@ -130,6 +142,7 @@ cb = bTEC.CreateObject('StaCubic','T blochnyy PGU'); el:bushv = cb;
 cb = bG1.CreateObject('StaCubic','T blochnyy PGU'); el:buslv = cb;
 
 ! ---- winter loads
+printf('Step 5: loads');
 el = Grid.CreateObject('ElmLod','Nagruzka Kyzylorda 110'); el:plini = 180; el:qlini = 71.14;
 cb = bKZO110.CreateObject('StaCubic','Nagruzka Kyzylorda 110'); el:bus1 = cb;
 el = Grid.CreateObject('ElmLod','Nagruzka Shieli'); el:plini = 22; el:qlini = 10.66;
@@ -148,6 +161,7 @@ el = Grid.CreateObject('ElmLod','Nagruzka Kumkol'); el:plini = 60; el:qlini = 34
 cb = bKUM10.CreateObject('StaCubic','Nagruzka Kumkol'); el:bus1 = cb;
 
 ! ---- generators
+printf('Step 6: generators');
 ty = fEq.CreateObject('TypSym','PGU Kyzylorda type'); ty:sgn = 300; ty:ugn = 15.75; ty:cosn = 0.8;
 el = Grid.CreateObject('ElmSym','PGU Kyzylorda'); el:typ_id = ty; el:pgini = 200; el:usetp = 1.0; el:av_mode = 'constv';
 cb = bG1.CreateObject('StaCubic','PGU Kyzylorda'); el:bus1 = cb;
@@ -157,7 +171,8 @@ cb = bKUM10.CreateObject('StaCubic','GTES Kumkol Akshabulak'); el:bus1 = cb;
 el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50; el:cosn = 1; el:pgini = 0; el:qgini = 0; el:av_mode = 'constq';
 cb = bSESB.CreateObject('StaCubic','SES Baykonyr'); el:bus1 = cb;
 
-! ---- external grids, all slack as in pandapower
+! ---- external grids
+printf('Step 7: external grids');
 el = Grid.CreateObject('ElmXnet','Vneshnyaya set Yuzhnaya zona'); el:bustp = 'SL'; el:usetp = 1.05;
 cb = bTEM.CreateObject('StaCubic','Vneshnyaya set Yuzhnaya zona'); el:bus1 = cb;
 el = Grid.CreateObject('ElmXnet','Vneshnyaya set Kentau'); el:bustp = 'SL'; el:usetp = 1.05;
@@ -166,10 +181,12 @@ el = Grid.CreateObject('ElmXnet','Vneshnyaya set Zhezkazgan'); el:bustp = 'SL'; 
 cb = bZHEZ.CreateObject('StaCubic','Vneshnyaya set Zhezkazgan'); el:bus1 = cb;
 
 ! ---- shunt reactor
+printf('Step 8: reactor');
 el = Grid.CreateObject('ElmShnt','Reaktor RTD-20000 Kyzylorda'); el:shtype = 1; el:ushnm = 220; el:qrean = 20;
 cb = bKZO.CreateObject('StaCubic','Reaktor RTD-20000 Kyzylorda'); el:bus1 = cb;
 
 ! ---- load flow and results
+printf('Step 9: load flow');
 ldf = GetCaseObject('ComLdf');
 ldf.Execute();
 printf('---- Bus voltages');
