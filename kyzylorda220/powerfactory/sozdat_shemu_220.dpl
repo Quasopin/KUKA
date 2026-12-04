@@ -163,12 +163,12 @@ cb = bKUM10.CreateObject('StaCubic','Nagruzka Kumkol'); el:bus1 = cb;
 ! ---- generators
 printf('Step 6: generators');
 ty = fEq.CreateObject('TypSym','PGU Kyzylorda type'); ty:sgn = 300; ty:ugn = 15.75; ty:cosn = 0.8;
-el = Grid.CreateObject('ElmSym','PGU Kyzylorda'); el:typ_id = ty; el:pgini = 200; el:usetp = 1.0; el:av_mode = 'constv';
+el = Grid.CreateObject('ElmSym','PGU Kyzylorda'); el:typ_id = ty; el:pgini = 200; el:usetp = 1.0;
 cb = bG1.CreateObject('StaCubic','PGU Kyzylorda'); el:bus1 = cb;
 ty = fEq.CreateObject('TypSym','GTES Kumkol Akshabulak type'); ty:sgn = 60; ty:ugn = 10; ty:cosn = 0.8;
-el = Grid.CreateObject('ElmSym','GTES Kumkol Akshabulak'); el:typ_id = ty; el:pgini = 40; el:usetp = 1.02; el:av_mode = 'constv';
+el = Grid.CreateObject('ElmSym','GTES Kumkol Akshabulak'); el:typ_id = ty; el:pgini = 40; el:usetp = 1.02;
 cb = bKUM10.CreateObject('StaCubic','GTES Kumkol Akshabulak'); el:bus1 = cb;
-el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50; el:cosn = 1; el:pgini = 0; el:qgini = 0; el:av_mode = 'constq';
+el = Grid.CreateObject('ElmGenstat','SES Baykonyr'); el:sgn = 50; el:cosn = 1; el:pgini = 0; el:qgini = 0;
 cb = bSESB.CreateObject('StaCubic','SES Baykonyr'); el:bus1 = cb;
 
 ! ---- external grids
@@ -180,10 +180,7 @@ cb = bKEZ.CreateObject('StaCubic','Vneshnyaya set Kentau'); el:bus1 = cb;
 el = Grid.CreateObject('ElmXnet','Vneshnyaya set Zhezkazgan'); el:bustp = 'SL'; el:usetp = 1.04;
 cb = bZHEZ.CreateObject('StaCubic','Vneshnyaya set Zhezkazgan'); el:bus1 = cb;
 
-! ---- shunt reactor
-printf('Step 8: reactor');
-el = Grid.CreateObject('ElmShnt','Reaktor RTD-20000 Kyzylorda'); el:shtype = 1; el:ushnm = 220; el:qrean = 20;
-cb = bKZO.CreateObject('StaCubic','Reaktor RTD-20000 Kyzylorda'); el:bus1 = cb;
+! ---- shunt reactor RTD-20000 at Kyzylorda 220 is added by hand, see instruction
 
 ! ---- load flow and results
 printf('Step 9: load flow');
