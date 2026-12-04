@@ -14,21 +14,14 @@ fNet = GetProjectFolder('netdat');
 fEq = GetProjectFolder('equip');
 ! old grids are switched off, a new grid is created each run
 S = fNet.GetContents('*.ElmNet');
+k = 0;
 ob = S.First();
 while (ob) {
   ob.Deactivate();
+  k = k + 1;
   ob = S.Next();
 }
-k = 0;
-nm = 'Kyzylorda 220';
-S = fNet.GetContents(sprintf('%s.ElmNet', nm));
-Grid = S.First();
-while (Grid) {
-  k = k + 1;
-  nm = sprintf('Kyzylorda 220 v%d', k);
-  S = fNet.GetContents(sprintf('%s.ElmNet', nm));
-  Grid = S.First();
-}
+nm = sprintf('Kyzylorda 220 v%d', k);
 Grid = fNet.CreateObject('ElmNet', nm);
 Grid:frnom = 50;
 Grid.Activate();
